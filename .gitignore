@@ -1,0 +1,15 @@
+.build/
+.swiftpm/
+*.bin
+.DS_Store
+__pycache__/
+*.pyc
+
+# Local checkout of the upstream repo (needed only to rebuild the model/lexicon)
+ref/
+
+# Local test audio/transcripts
+test/
+
+# Web UI dependencies (dist/ is committed so web/server.py works as-is)
+web/node_modules/
