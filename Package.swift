@@ -14,6 +14,7 @@ let package = Package(
             resources: [
                 .copy("Resources/TinyAligner.mlpackage"),
                 .copy("Resources/lexicon_en.json"),
+                .copy("Resources/g2p_weights.bin"),
             ]
         ),
         .executableTarget(name: "ta-check", dependencies: ["TinyAligner"]),

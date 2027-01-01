@@ -459,6 +459,21 @@ public enum G2P {
     ]
 
     public static func pronounce(_ word: String, lexicon: Lexicon) -> [String] {
+        if let model = G2PModel.shared {
+            let raw = model.predict(word)
+            var out: [String] = []
+            for p in raw {
+                var s = p
+                if let last = s.last, last.isNumber { s.removeLast() }
+                if lexicon.phone2idx[s] != nil { out.append(s) }
+            }
+            if !out.isEmpty { return out }
+        }
+        return rulePronounce(word, lexicon: lexicon)
+    }
+
+    /// Rule-based fallback, used only if the neural weights are missing or fail.
+    static func rulePronounce(_ word: String, lexicon: Lexicon) -> [String] {
         let letters = Array(word.uppercased().filter { $0.isLetter })
         if letters.isEmpty { return [lexicon.idx2phone[lexicon.unkId] ?? "<unk>"] }
         var out: [String] = []

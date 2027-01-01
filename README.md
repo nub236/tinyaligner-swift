@@ -13,7 +13,9 @@ Sources/TinyAligner/
   TextProcessor.swift    Text normalizer (numbers, currency, dates, times,
                          ordinals, abbreviations, acronyms, contractions),
                          tokenizer with original-text mapping, heteronym overrides,
-                         stress-stripped ARPAbet -> TinyAligner phone IDs, G2P fallback
+                         stress-stripped ARPAbet -> TinyAligner phone IDs
+  G2PModel.swift         Neural G2P fallback (G2P-EN: char embedding -> GRU encoder ->
+                         GRU decoder -> linear), used only for words not in the lexicon
   AudioProcessor.swift   AVFoundation decode -> mono 16 kHz float PCM ->
                          40-d log-Mel (25 ms window, 10 ms hop, 80-7600 Hz) -> CMVN
   AcousticModel.swift    Core ML wrapper for TinyAligner.mlpackage
@@ -25,9 +27,11 @@ Sources/TinyAligner/
   Resources/
     TinyAligner.mlpackage   Core ML model (3.6 MB, float32)
     lexicon_en.json         English lexicon + phone vocabulary (4.8 MB)
+    g2p_weights.bin         G2P-EN neural weights (3.3 MB)
 Sources/ta-check/        macOS command-line checker
 tools/                   Python scripts to rebuild the model and lexicon
 reference/align_ref.py   Python reference pipeline (mirrors the browser JS)
+LICENSES-G2P-EN-Apache-2.0.txt   License for the G2P-EN weights/code
 web/                     Original TinyAligner web UI, connected to the Swift engine
 ```
 
@@ -103,6 +107,8 @@ git clone https://github.com/krmanik/tiny-aligner.git ref
 python3 tools/convert_model.py     # ONNX -> Sources/.../TinyAligner.mlpackage
                                    # (needs onnx, onnxruntime, torch, coremltools)
 python3 tools/build_lexicon.py     # lexicon_en.json from ref/browser/public/lexicon.json
+git clone https://github.com/Kyubyong/g2p.git ref/g2p-en/g2p
+python3 tools/build_g2p_weights.py # g2p_weights.bin from ref/g2p-en/g2p/g2p_en/checkpoint20.npz
 swift build -c release             # build package + ta-check
 .build/release/ta-check <audio> <transcript.txt> [--dump prefix]
 .build/release/ta-check --text transcript.txt   # inspect normalization/phones
@@ -116,8 +122,10 @@ swift build -c release             # build package + ta-check
   weights and converted with coremltools 9 to a float32 MLProgram.
 - Float32 was used because float16 changed argmax on ~0.4% of frames; float32
   matches ONNX exactly and alignment is identical.
-- There is no neural G2P model. Words missing from the ~125k-word lexicon use a
-  small letter/digraph rule table and acronym spelling.
+- Neural G2P: words missing from the ~125k-word lexicon go through the G2P-EN
+  GRU model ported to Swift (`G2PModel.swift`, weights from Kyubyong/g2p,
+  Apache 2.0). A small letter/digraph rule table remains only as a fallback if
+  the weights are missing. The port matches the NumPy reference on test words.
 - Heteronyms are handled by a small context rule table.
 - Chinese examples in the upstream repo do not work with the English-only
   lexicon shipped here. The model itself is bilingual.
@@ -125,5 +133,7 @@ swift build -c release             # build package + ta-check
 ## License
 
 MIT. See `LICENSE`. Credit to [krmanik/tiny-aligner](https://github.com/krmanik/tiny-aligner)
-for the model, lexicon, and web UI code. Upstream data: CMUdict (public domain),
+for the model, lexicon, and web UI code. Neural G2P from
+[Kyubyong/g2p](https://github.com/Kyubyong/g2p) (Apache License 2.0, see
+`LICENSES-G2P-EN-Apache-2.0.txt`). Upstream data: CMUdict (public domain),
 LibriSpeech (CC BY 4.0), AISHELL-1 (Apache 2.0).

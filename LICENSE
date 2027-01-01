@@ -2,6 +2,8 @@ MIT License
 
 Copyright (c) 2026 nub236
 Portions copyright (c) krmanik (TinyAligner upstream: https://github.com/krmanik/tiny-aligner)
+G2P-EN weights and reference code: Copyright Kyubyong Park and Jongseok Kim,
+https://github.com/Kyubyong/g2p, Apache License 2.0 (see LICENSES-G2P-EN-Apache-2.0.txt)
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
