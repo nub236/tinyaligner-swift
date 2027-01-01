@@ -1,5 +1,11 @@
 # tinyaligner-swift
 
+IMPORTANT: This is worse than just using Apple Speech APIs to transcribe and grab word timestamps.
+
+On OS 26+, you can use SpeechTranscriber, and SFSpeechRecognizer for versions before that.
+
+---
+
 A self-contained Swift package that takes **audio + transcript** and returns
 **word and phone timestamps**, fully on-device (Core ML + Accelerate + AVFoundation).
 The main app calls `TinyAlignerEngine.align(...)`.
